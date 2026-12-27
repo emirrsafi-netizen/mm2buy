@@ -23,7 +23,9 @@ return send(res,200,{ticket,phrase});
 if(req.url==="/api/check"){
 const p=pending.get(data.ticket);if(!p)return send(res,400,{error:"Code expired. Start again."});
 const u=await roblox("https://users.roblox.com/v1/users/"+p.id);
-if(!String(u.description||"").toLowerCase().includes(p.phrase))return send(res,400,{error:"Code not found in your About yet."});
+let found=String(u.description||"").toLowerCase().includes(p.phrase);
+if(!found){const page=await fetch("https://www.roblox.com/users/"+p.id+"/profile");found=page.ok&&(await page.text()).toLowerCase().includes(p.phrase)}
+if(!found)return send(res,400,{error:"Code not found in your About yet."});
 pending.delete(data.ticket);return send(res,200,{name:p.name});
 }
 send(res,404,{error:"Not found"});
